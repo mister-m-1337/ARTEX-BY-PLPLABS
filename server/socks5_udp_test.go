@@ -2,10 +2,12 @@ package server
 
 import (
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"io"
 	"net"
 	"sync/atomic"
+	"syscall"
 	"testing"
 	"time"
 
@@ -72,6 +74,9 @@ func TestManagerSOCKS5UDPOptInAndAssetBlockRuleDropsDatagram(t *testing.T) {
 			t.Fatal(err)
 		}
 		ln, err := net.ListenUDP("udp4", ua)
+		if errors.Is(err, syscall.EADDRNOTAVAIL) {
+			t.Skipf("UDP fixture requires loopback alias %s; validate on Linux or a host with that alias", bind)
+		}
 		if err != nil {
 			t.Fatal(err)
 		}

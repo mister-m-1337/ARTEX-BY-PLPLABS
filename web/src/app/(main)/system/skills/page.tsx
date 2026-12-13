@@ -309,8 +309,31 @@ export default function SkillsPage() {
   // file editor
   const [fileContent, setFileContent] = React.useState("");
   const [fileLoading, setFileLoading] = React.useState(false);
+  const [fileError, setFileError] = React.useState(false);
+  const [loadedFile, setLoadedFile] = React.useState<string | null>(null);
+  const editorRevision = React.useRef(0);
   const [dirty, setDirty] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
+
+  const selectedFile = selected?.path != null ? JSON.stringify([selected.skill, selected.path]) : null;
+  const editorReady = selectedFile !== null && loadedFile === selectedFile && !fileLoading && !fileError;
+
+  function selectItem(next: Selected) {
+    if (selected?.skill === next.skill && selected.path === next.path) return;
+    if (dirty && !window.confirm(t("Discard unsaved changes?"))) return;
+    editorRevision.current++;
+    setSelected(next);
+  }
+
+  React.useEffect(() => {
+    if (!dirty) return;
+    const preventUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", preventUnload);
+    return () => window.removeEventListener("beforeunload", preventUnload);
+  }, [dirty]);
 
   // inline create — using a ref to avoid stale closure in onBlur
   const [creating, setCreating] = React.useState<Creating>(null);
@@ -450,6 +473,9 @@ export default function SkillsPage() {
   }, [selected]);
 
   React.useEffect(() => {
+    editorRevision.current++;
+    setLoadedFile(null);
+    setFileError(false);
     if (!selected || selected.path === null) {
       setFileContent("");
       setDirty(false);
@@ -463,11 +489,15 @@ export default function SkillsPage() {
       .readSkillFile(selected.skill, selected.path)
       .then((c) => {
         if (!active) return;
+        setLoadedFile(JSON.stringify([selected.skill, selected.path]));
         setFileContent(c);
         setDirty(false);
       })
       .catch(() => {
-        if (active) toast.error(t("Failed to read the file"));
+        if (active) {
+          setFileError(true);
+          toast.error(t("Failed to read the file"));
+        }
       })
       .finally(() => {
         if (active) setFileLoading(false);
@@ -591,12 +621,13 @@ export default function SkillsPage() {
   }
 
   async function saveFile() {
-    if (!selected || selected.path === null) return;
+    if (!selected || selected.path === null || !editorReady || saving || !dirty) return;
+    const revision = editorRevision.current;
     setSaving(true);
     try {
       await api.writeSkillFile(selected.skill, selected.path, fileContent);
       toast.success(t("Saved"));
-      setDirty(false);
+      if (editorRevision.current === revision) setDirty(false);
     } catch (e) {
       toast.error(t("Save failed: {error}", { error: (e as Error).message }));
     } finally {
@@ -800,11 +831,11 @@ export default function SkillsPage() {
             isSelected ? "bg-accent text-accent-foreground" : "hover:bg-muted",
           )}
           style={{ paddingLeft: baseIndent + 16 }}
-          onClick={() => setSelected({ skill, path: node.path })}
+          onClick={() => selectItem({ skill, path: node.path })}
           onKeyDown={(e) => {
             if (e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) return;
             e.preventDefault();
-            setSelected({ skill, path: node.path });
+            selectItem({ skill, path: node.path });
           }}
         >
           <FileTextIcon className="size-3.5 shrink-0 text-muted-foreground" />
@@ -944,13 +975,13 @@ export default function SkillsPage() {
                       )}
                       onClick={() => {
                         toggleExpanded(s.name);
-                        setSelected({ skill: s.name, path: null });
+                        selectItem({ skill: s.name, path: null });
                       }}
                       onKeyDown={(e) => {
                         if (e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) return;
                         e.preventDefault();
                         toggleExpanded(s.name);
-                        setSelected({ skill: s.name, path: null });
+                        selectItem({ skill: s.name, path: null });
                       }}
                     >
                       <ChevronRightIcon
@@ -1064,7 +1095,7 @@ export default function SkillsPage() {
             <SkillsOverview
               skills={skills}
               missing={missing}
-              onSelect={(name) => setSelected({ skill: name, path: null })}
+              onSelect={(name) => selectItem({ skill: name, path: null })}
             />
           )}
 
@@ -1220,22 +1251,42 @@ export default function SkillsPage() {
                 <span className="font-medium text-foreground">{selected.skill}</span>
                 <span>/</span>
                 <span className="font-mono">{selected.path}</span>
-                <Button size="sm" className="ml-auto" onClick={saveFile} disabled={!dirty || saving || fileLoading}>
+                <Button size="sm" className="ml-auto" onClick={saveFile} disabled={!dirty || saving || !editorReady}>
                   {saving ? t("Saving…") : t("Save")}
                 </Button>
               </div>
-              {fileLoading ? (
-                <p className="text-xs text-muted-foreground">{t("Loading…")}</p>
-              ) : (
+              {fileLoading && (
+                <p role="status" className="text-xs text-muted-foreground">
+                  {t("Loading…")}
+                </p>
+              )}
+              {fileError && (
+                <div role="alert" className="space-y-2">
+                  <p className="text-sm text-destructive">{t("Failed to read the file")}</p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      if (selected) setSelected({ ...selected });
+                    }}
+                  >
+                    {t("Retry")}
+                  </Button>
+                </div>
+              )}
+              {
                 <Textarea
                   className="flex-1 resize-none font-mono text-xs"
                   value={fileContent}
+                  disabled={!editorReady}
+                  aria-label={t("File content")}
                   onChange={(e) => {
+                    editorRevision.current++;
                     setFileContent(e.target.value);
                     setDirty(true);
                   }}
                 />
-              )}
+              }
             </div>
           )}
         </div>

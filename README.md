@@ -56,7 +56,7 @@ A base importada corresponde ao commit upstream `6479ed7`. A importação inicio
 
 ## Instalação
 
-Pré-requisitos: Git, Docker e Docker Compose. O processo abaixo compila o código deste repositório.
+Pré-requisitos: Git, Docker e Docker Compose. O processo abaixo compila o código deste repositório. Os Dockerfiles usam Go 1.26.12 com digest fixado. Em builds nativos, use essa versão ou uma versão com as correções correspondentes; Go 1.27 exige pelo menos o patch 1.27.5. O mínimo em `go.mod` não substitui a atualização de uma ferramenta instalada de outra linha.
 
 ```bash
 git clone https://github.com/mister-m-1337/ARTEX-BY-PLPLABS.git
@@ -101,6 +101,7 @@ As imagens abaixo documentam a interface da base original; não representam uma 
 - [Identidade e origem da edição Polypus Labs](docs/PLPLABS.md).
 - [Validação das melhorias da biblioteca de skills](docs/skills-ui-qa-20261212.md).
 - [Verificação da importação do projeto](docs/import-qa-20261213.md).
+- [Análise técnica e plano de melhorias](docs/auditoria-20261213/ANALISE.md).
 - [Manual técnico original](README.upstream.md), em inglês.
 - [Instalação detalhada](INSTALL.md), em inglês.
 - [Política de segurança](SECURITY.md), em inglês.

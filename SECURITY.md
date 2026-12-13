@@ -1,4 +1,9 @@
-# Security Policy
+# Política de segurança — Polypus Labs
+
+Esta edição é mantida neste repositório. Relate problemas específicos da edição Polypus Labs pelo formulário privado abaixo. A documentação técnica de segurança herdada do ARTEX foi preservada a seguir.
+
+Não há garantia de suporte oficial do upstream para esta edição. Informe o commit usado ao reportar um problema.
+
 
 ## Supported Versions
 
@@ -14,7 +19,7 @@ Notes:
 
 **Do not open a public issue for a security vulnerability.**
 
-Sign in to GitHub and use the [private vulnerability report form](https://github.com/BaaRai/ARTEX/security/advisories/new). You can also reach it from the repository's **Security and quality** tab under **Advisories** → **Report a vulnerability**. This is the only reporting channel.
+Sign in to GitHub and use the [private vulnerability report form](https://github.com/mister-m-1337/ARTEX-BY-PLPLABS/security/advisories/new). You can also reach it from the repository's **Security and quality** tab under **Advisories** → **Report a vulnerability**. This is the only reporting channel.
 
 Please include:
 - A description of the vulnerability and its expected impact.

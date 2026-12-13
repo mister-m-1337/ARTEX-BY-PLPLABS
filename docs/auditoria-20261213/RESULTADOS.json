@@ -1,0 +1,151 @@
+{
+  "data": "2026-12-13",
+  "edicao": "ARTEX — Polypus Labs",
+  "commit_base": "a819e084727e615d50a320c22100742f46294ff7",
+  "escopo": "Revisão transversal e correções pontuais; não é certificação ou auditoria exaustiva linha a linha.",
+  "ambientes": {
+    "nativo": "macOS arm64; Node v22.23.4; GOTOOLCHAIN=go1.26.12; TMPDIR=/tmp",
+    "integracao": "Linux arm64 em contêiner descartável, PostgreSQL 16 exclusivo de QA com autenticação SCRAM. Namespaces de processos distintos.",
+    "navegador": "Chromium headless via Playwright; assets estáticos compilados, APIs simuladas."
+  },
+  "web": {
+    "suites": 17,
+    "testes": 121,
+    "falhas": 0,
+    "build_estatico_e_typescript": "PASS",
+    "editor_regressao": "PASS: falha antes/correção depois; bloqueio em erro, retry, confirmação, edição durante save e destino/payload exatos.",
+    "qa_red_team_ui": "PASS: busca literal/case/descrição; XSS inerte; resposta atrasada; 390/1440px; erro/retry; sem writes reais."
+  },
+  "go_nativo_sem_banco": {
+    "testes_e_subtestes": {
+      "pass": 2996,
+      "skip": 770
+    },
+    "pacotes": {
+      "pass": 25,
+      "skip": 4
+    }
+  },
+  "postgresql_pacotes_agent_db": {
+    "resultado": "PASS para ambos na execução integrada inicial; sem falha nesses pacotes antes do incidente do ambiente.",
+    "ressalva": "Esse registro precede a conclusão das atualizações de dependências; a suíte final do servidor abaixo usa a ferramenta e dependências finais."
+  },
+  "servidor_linux_postgresql_final": {
+    "resultado": "PASS",
+    "testes_e_subtestes": {
+      "pass": 1261,
+      "fail": 0,
+      "skip": 3
+    },
+    "ignorados": [
+      "TestExecDropShimNoNewPrivsHelper",
+      "TestResolveExecPrivilegeWithoutRoot",
+      "TestLiveContextReview"
+    ],
+    "root_e_isolamento": "Testes root executados. O fixture reproduz LockDownKeyDir antes do self-test, como no startup real."
+  },
+  "race_detector": {
+    "resultado": "PASS",
+    "pacotes": [
+      "agent",
+      "intercept",
+      "guard",
+      "sandbox"
+    ],
+    "limite": "Execução nativa; testes dependentes de PostgreSQL/root/Linux podem ser ignorados nessa execução."
+  },
+  "red_team_linux": {
+    "kill_switch": "PASS: setsid, nohup, double-fork ignorando SIGTERM e loop HTTP; zero requisições adicionais após pausa.",
+    "udp_socks5": "PASS: datagrama permitido encaminhado, destino bloqueado descartado.",
+    "limites": "Não representa teste integral do runner de produção nem validação de dois tenants/tarefas locais com mesmo UID."
+  },
+  "dependencias": {
+    "npm_antes": {
+      "info": 0,
+      "low": 0,
+      "moderate": 7,
+      "high": 11,
+      "critical": 2,
+      "total": 20
+    },
+    "npm_producao_antes": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "npm_depois": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "govulncheck_antes": {
+      "ids_modulo_ou_pacote": [
+        "GO-2026-6809",
+        "GO-2026-6859",
+        "GO-2026-7037",
+        "GO-2026-7038",
+        "GO-2026-7039",
+        "GO-2026-7049",
+        "GO-2026-7051",
+        "GO-2026-7052"
+      ],
+      "ids_com_traco_de_simbolos": [
+        "GO-2026-6809",
+        "GO-2026-6859",
+        "GO-2026-7037",
+        "GO-2026-7038",
+        "GO-2026-7039",
+        "GO-2026-7049",
+        "GO-2026-7051",
+        "GO-2026-7052"
+      ],
+      "go_version": "go1.27.2",
+      "database_atualizada_em": "2026-12-11T21:51:05Z"
+    },
+    "govulncheck_depois": {
+      "ids_modulo_ou_pacote": [],
+      "ids_com_traco_de_simbolos": [],
+      "go_version": "go1.26.12",
+      "database_atualizada_em": "2026-12-11T21:51:05Z"
+    },
+    "pins_go": "1.26.12-bookworm; sha256:3b99e9aac875be108f84977411858dff8155b1ee26f154a4c025139f7b3353ff; amd64/arm64 confirmados no índice oficial."
+  },
+  "outros_checks": {
+    "go_vet": "PASS",
+    "build_linux_arm64": "PASS",
+    "build_binario_com_ui_embedui": "PASS",
+    "gitleaks_alteracoes": "PASS, sem achados",
+    "diff_check": "PASS",
+    "lint_arquivo_ui": "Sem erros; permanecem 10 avisos e 55 informações de estilo preexistentes/adicionais. Lint global não está limpo: baseline 151 avisos/660 informações.",
+    "licenca_e_manual_upstream": "Preservados byte a byte."
+  },
+  "incidentes_de_qa": [
+    "Sockets Unix no diretório temporário longo do macOS: casos de sandbox passaram com TMPDIR=/tmp.",
+    "Kill-switch de processos escapados executado indevidamente no macOS: restrição Linux declarada e caso executado com sucesso no Linux.",
+    "Primeiro fixture Linux sem Python e com TCP loopback trust: configuração corrigida e suíte inteira do servidor reexecutada.",
+    "Banco descartável entrou em recovery durante validação inicial de processos no mesmo ambiente: resultados afetados invalidados; retestes e execução final usam namespace de processos separado.",
+    "Teste de isolamento omitira LockDownKeyDir do startup real: teste alinhado sem alterar o comportamento de permissões em produção.",
+    "Alias UDP 127.0.0.2 ausente no macOS: pré-requisito declarado; teste real executado no Linux."
+  ],
+  "github": {
+    "repositorio": "mister-m-1337/ARTEX-BY-PLPLABS",
+    "publico": true,
+    "recebimento_privado_vulnerabilidades": true,
+    "actions": "Continuam desativadas; adaptar CI, bot e publicação herdados antes de ativar."
+  },
+  "implantacao": "Não houve atualização/restart da instalação operacional.",
+  "limites": [
+    "Sem teste de carga ou benchmark de modelos/custo.",
+    "Sem restauração completa de backup.",
+    "Sem comprovação de isolamento entre tenants.",
+    "Sem execução de alvos ou uso real de LLM/MCP externo.",
+    "Sem build integral das imagens operacionais.",
+    "KILL-02 identificado estaticamente, sem reprodução com duas tarefas locais compartilhando UID."
+  ]
+}
